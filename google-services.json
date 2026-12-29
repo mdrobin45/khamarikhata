@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "650214052087",
+    "project_id": "khamari-khata-79f28",
+    "storage_bucket": "khamari-khata-79f28.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:650214052087:android:c5012eeafe6165caf743f2",
+        "android_client_info": {
+          "package_name": "com.lopintech.khamarikhata"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "650214052087-d4825neolt70hn4m639gc254a8mdiq3r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7KaU_0DV-GhLfD_sWNRpiQWNsZYZ91-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "650214052087-d4825neolt70hn4m639gc254a8mdiq3r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

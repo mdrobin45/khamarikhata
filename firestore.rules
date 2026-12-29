@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// খামারি খাতা: each signed-in user can read and write only their own data,
+// stored as users/{uid}/{table}/{rowId}. Deploy with:
+//   firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // The tables the app syncs (AppDatabase.syncedTables). Add a name here
+    // when a new synced table is added to the app.
+    function knownTable(table) {
+      return table in ['farms', 'batches', 'daily_logs', 'expenses', 'incomes',
+                       'vaccinations', 'medications', 'hatch_batches', 'stock_moves'];
+    }
+
+    match /users/{userId}/{table}/{rowId} {
+      allow read, delete: if isOwner(userId) && knownTable(table);
+      // Every row carries its id and an updatedAt timestamp (milliseconds).
+      allow create, update: if isOwner(userId) && knownTable(table)
+        && request.resource.data.id == rowId
+        && request.resource.data.updatedAt is int;
+    }
+  }
+}

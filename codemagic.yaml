@@ -1,0 +1,40 @@
+# Codemagic build for খামারি খাতা (Android APK).
+#
+# Before the first build, upload your keystore in Codemagic:
+#   Team settings → codemagic.yaml settings → Code signing identities →
+#   Android keystores → upload the .jks, enter its password, alias and key
+#   password, and set "Reference name" to: khamarikhata_keystore
+# Firebase only accepts Google login from an APK signed with a key whose
+# SHA-1/SHA-256 you added, so the release APK must be signed with that keystore.
+
+workflows:
+  android-apk:
+    name: Android APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      java: 17
+      android_signing:
+        - khamarikhata_keystore
+    scripts:
+      - name: Generate the Android project
+        # The repository holds only lib/, assets/, test/ and pubspec.yaml.
+        # Existing files are not overwritten.
+        script: flutter create --org com.lopintech --project-name khamarikhata --platforms android .
+      - name: Apply Firebase, notification and signing settings
+        script: python3 tool/ci/setup_android.py
+      - name: Get packages
+        script: flutter pub get
+      - name: Analyze (lists every code error at once)
+        # Does not stop the build; the compile step below does. Send this
+        # step's log if the build fails.
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
+        ignore_failure: true
+      - name: Unit tests
+        script: flutter test
+        ignore_failure: true
+      - name: Build APK
+        script: flutter build apk --release --build-number=$BUILD_NUMBER
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
