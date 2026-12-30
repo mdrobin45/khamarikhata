@@ -28,3 +28,6 @@ ios/Flutter/flutter_export_environment.sh
 
 # OS
 .DS_Store
+
+# Build-time values, written by scripts/prepare_platforms.py
+.env

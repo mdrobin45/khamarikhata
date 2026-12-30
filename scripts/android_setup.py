@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Prepares the Android project after `flutter create` (run by codemagic.yaml).
+"""Applies the app's Android settings after `flutter create`.
+
+Called by scripts/prepare_platforms.py (which codemagic.yaml runs).
 
 The repository keeps only lib/, assets/, test/ and pubspec.yaml. On the build
 machine `flutter create` generates android/, and this script then applies what
 the app needs:
 
   * Firebase: copies google-services.json and adds the Google Services plugin
-  * minSdk 23 (Firebase Auth), NDK 27 (Firebase plugins)
+  * minSdk at least 23 (Firebase Auth)
   * core library desugaring (flutter_local_notifications)
   * manifest: app name, notification and boot permissions, reminder receivers
   * release signing from the Codemagic keystore (CM_KEYSTORE_* variables);
@@ -20,7 +22,7 @@ import re
 import shutil
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANDROID = os.path.join(ROOT, "android")
 APP_LABEL = "খামারি খাতা"
 APP_ID = "com.lopintech.khamarikhata"
@@ -88,10 +90,12 @@ def app_gradle():
         s = sub_once(s, r'(\n\s*id\(?\s*"com\.android\.application"\)?[^\n]*\n)', r"\1" + line,
                      "the com.android.application plugin in app/build.gradle")
 
-    s = sub_once(s, r'minSdk(?:Version)?\s*=?\s*[^\n]+', "minSdk = 23" if kts else "minSdkVersion 23",
-                 "minSdk in app/build.gradle")
-    if re.search(r'ndkVersion\s*=?\s*[^\n]+', s):
-        s = re.sub(r'ndkVersion\s*=?\s*[^\n]+', 'ndkVersion = "27.0.12077973"' if kts else 'ndkVersion "27.0.12077973"', s, count=1)
+    # At least 23 (Firebase Auth), never below what this Flutter version needs.
+    if "maxOf(flutter.minSdkVersion" not in s and "Math.max(flutter.minSdkVersion" not in s:
+        s = sub_once(s, r'minSdk(?:Version)?\s*=?\s*[^\n]+',
+                     "minSdk = maxOf(flutter.minSdkVersion, 23)" if kts
+                     else "minSdkVersion Math.max(flutter.minSdkVersion, 23)",
+                     "minSdk in app/build.gradle")
 
     if "isCoreLibraryDesugaringEnabled" not in s and "coreLibraryDesugaringEnabled" not in s:
         flag = "        isCoreLibraryDesugaringEnabled = true\n" if kts else "        coreLibraryDesugaringEnabled true\n"
@@ -174,6 +178,33 @@ def manifest():
     write(path, s)
 
 
+NOTIFICATION_ICON = '''<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for reminders: Android shows only the shape, in white. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C8.1,2 5,8.2 5,13.2C5,17.6 8.1,21 12,21C15.9,21 19,17.6 19,13.2C19,8.2 15.9,2 12,2Z"/>
+</vector>
+'''
+
+
+# The icon is referenced only by name from Dart, so release resource
+# shrinking would remove it without this.
+KEEP_XML = '''<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />
+'''
+
+
+def notification_icon():
+    res = os.path.join(ANDROID, "app", "src", "main", "res")
+    for sub, name, text in (("drawable", "ic_notification.xml", NOTIFICATION_ICON),
+                            ("raw", "keep.xml", KEEP_XML)):
+        os.makedirs(os.path.join(res, sub), exist_ok=True)
+        write(os.path.join(res, sub, name), text)
+
+
 def main():
     if not os.path.isdir(ANDROID):
         fail("android/ does not exist; run flutter create first")
@@ -181,6 +212,7 @@ def main():
     settings_gradle()
     app_gradle()
     manifest()
+    notification_icon()
     signed = "with the Codemagic keystore" if os.environ.get("CM_KEYSTORE_PATH") else "WITH THE DEBUG KEY (no keystore set)"
     print(f"Android project ready; release builds are signed {signed}.")
 

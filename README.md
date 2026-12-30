@@ -10,14 +10,20 @@ You need Flutter 3.27 or newer.
 
 ### Build the APK on Codemagic (no local Flutter needed)
 
-`codemagic.yaml` builds a release APK in the cloud. Each build runs `flutter create` for Android, then `tool/ci/setup_android.py`, which copies `google-services.json` and applies the settings from steps 3, 4 and 9 below, so you can skip those steps for Codemagic builds.
+`codemagic.yaml` (workflow **Khamari Khata**) builds a release APK in the cloud. `android/` and `ios/` aren't committed; every build makes them:
 
-1. Put this folder (`app-dev/`, with `codemagic.yaml` at its top) in a GitHub, GitLab or Bitbucket repository. A **private** repository is best. `google-services.json` must be committed, because the build needs it. It isn't a secret, but it's better not to publish it.
-2. In Codemagic: add the app from that repository and choose **codemagic.yaml** as the configuration.
-3. Upload your keystore: Team settings → codemagic.yaml settings → Code signing identities → Android keystores. Enter the password, alias and key password, and set **Reference name** to `khamarikhata_keystore`. Without it the build stops; with a different key, Google login fails.
-4. Start the **Android APK** workflow. The APK appears under the build's Artifacts.
+1. `scripts/prepare_platforms.py` runs `flutter create` with the app ID `com.lopintech.khamarikhata`, then `scripts/android_setup.py`. That copies `google-services.json`, adds the Firebase plugin, minSdk 23+, desugaring, the notification permissions, receivers and status-bar icon, the app name and keystore signing. It also writes `.env` for `--dart-define-from-file`.
+2. `dart run flutter_launcher_icons` makes the app icons from `assets/icon/` (settings in `pubspec.yaml`).
+3. Tests, then `flutter build apk --release`.
 
-If the build fails, the **Analyze** step's log lists every code error at once. Nothing in `lib/` has been compiled before the first Codemagic build, so expect a round of fixes.
+So steps 1, 3, 4 and 9 below are done for you on Codemagic.
+
+In Codemagic:
+
+- **Keystore:** Team settings → codemagic.yaml settings → Code signing identities → Android keystores. Upload the `.jks` whose SHA-1/SHA-256 are in Firebase, and set the reference name to `khamari_khata_keystore`. With a different key, Google login fails.
+- **Environment group `khamari_khata`:** must exist (it can be empty). Optional variable: `GOOGLE_WEB_CLIENT_ID`, only if Android login reports a missing serverClientId.
+
+If the build fails, send the failing step's log. Nothing in `lib/` had been compiled before the first Codemagic build, so expect a round of fixes.
 
 ### 1. Create the Android and iOS folders
 
