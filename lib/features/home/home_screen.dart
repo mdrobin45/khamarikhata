@@ -39,8 +39,13 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               Row(children: [
-                const AppLogo(size: 28),
-                const Spacer(),
+                const Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AppLogo(size: 26),
+                  ),
+                ),
                 const _SyncIcon(),
                 IconButton(
                   icon: const Icon(Icons.notifications_none, color: AppColors.green, size: 28),
@@ -48,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ]),
               const SizedBox(height: 4),
-              Text('আসসালামু আলাইকুম', style: AppFonts.body(size: 16, color: AppColors.textSub)),
+              Text('আসসালামু আলাইকুম', style: AppFonts.body(size: 15, color: AppColors.textSub)),
               const SizedBox(height: 6),
               if (farm != null)
                 Align(
@@ -58,9 +63,14 @@ class HomeScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                         color: AppColors.greenLight, borderRadius: BorderRadius.circular(999)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.home_outlined, color: AppColors.green, size: 22),
+                      const Icon(Icons.home_outlined, color: AppColors.green, size: 20),
                       const SizedBox(width: 6),
-                      Text(farm.name, style: AppFonts.heading(size: 19)),
+                      Flexible(
+                        child: Text(farm.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.heading(size: 17)),
+                      ),
                     ]),
                   ),
                 ),
@@ -135,6 +145,8 @@ class HomeScreen extends ConsumerWidget {
                         },
                         tone: tasks[i].kind == TaskKind.entry ? Tone.yellow : Tone.green,
                         text: tasks[i].text,
+                        sub: tasks[i].sub,
+                        late: tasks[i].late,
                         onTap: () => context.push(switch (tasks[i].kind) {
                           TaskKind.vaccine => Routes.vaccines(batchId: tasks[i].batchId),
                           TaskKind.hatch => Routes.hatch(tasks[i].batchId!),
@@ -201,10 +213,19 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.icon, required this.tone, required this.text, required this.onTap});
+  const _TaskRow({
+    required this.icon,
+    required this.tone,
+    required this.text,
+    required this.onTap,
+    this.sub,
+    this.late = false,
+  });
   final IconData icon;
   final Tone tone;
   final String text;
+  final String? sub;
+  final bool late;
   final VoidCallback onTap;
 
   @override
@@ -212,11 +233,27 @@ class _TaskRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [
-          Sq(icon: icon, tone: tone),
+          Sq(icon: icon, tone: tone, size: 44),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: AppFonts.body(size: 16, weight: FontWeight.w500))),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.body(size: 15, weight: FontWeight.w600, height: 1.3)),
+              if (sub != null)
+                Text(sub!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.body(
+                        size: 13,
+                        weight: late ? FontWeight.w600 : FontWeight.w400,
+                        color: late ? AppColors.redDark : AppColors.textMuted,
+                        height: 1.3)),
+            ]),
+          ),
           const Icon(Icons.chevron_right, color: AppColors.text),
         ]),
       ),

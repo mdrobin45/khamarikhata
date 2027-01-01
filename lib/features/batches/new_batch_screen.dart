@@ -186,9 +186,13 @@ class _NewBatchScreenState extends ConsumerState<NewBatchScreen> {
                     padding: const EdgeInsets.all(6),
                     onTap: () => _setType(b),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Svg(b.asset, size: 56),
-                      Text(b.shortLabel,
-                          style: AppFonts.body(size: 15, weight: FontWeight.w600, height: 1.2)),
+                      Svg(b.asset, size: 52),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(b.shortLabel,
+                            maxLines: 1,
+                            style: AppFonts.body(size: 14, weight: FontWeight.w600, height: 1.2)),
+                      ),
                     ]),
                   ),
                 );

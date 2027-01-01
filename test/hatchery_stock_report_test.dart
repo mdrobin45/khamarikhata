@@ -229,4 +229,16 @@ void main() {
     expect(niceTop(93), 100);
     expect(niceTop(220), 250);
   });
+
+  test('bar chart grid steps are round numbers', () {
+    expect(niceStep(7.1), 2); // 0, 2, 4, 6, 8 (not 2.5 / 7.5)
+    expect(niceSteps(7.1, 2), 4);
+    expect(niceStep(10), 2); // 0 … 10 in 5 steps
+    expect(niceSteps(10, 2), 5);
+    expect(niceStep(3.2), 1);
+    expect(niceStep(0.9), closeTo(0.2, 1e-9));
+    expect(niceStep(38), 10);
+    expect(niceSteps(38, 10), 4);
+    expect(niceStep(0), 0.25);
+  });
 }

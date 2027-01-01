@@ -125,9 +125,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               Text(_companySupplied ? 'টাকার পরিমাণ (ঐচ্ছিক)' : 'টাকার পরিমাণ',
                   style: AppFonts.body(size: 15, weight: FontWeight.w600, color: AppColors.textSub)),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text('৳', style: AppFonts.number(size: 40, color: AppColors.redDark)),
+                Text('৳', style: AppFonts.number(size: 34, color: AppColors.redDark)),
                 const SizedBox(width: 4),
-                IntrinsicWidth(
+                Flexible(
+                 child: IntrinsicWidth(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minWidth: 80),
                     child: TextField(
@@ -135,15 +136,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [AsciiDigitsFormatter()],
                       textAlign: TextAlign.center,
-                      style: AppFonts.number(size: 44, color: AppColors.redDark),
+                      style: AppFonts.number(size: 38, color: AppColors.redDark),
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: '০',
-                        hintStyle: AppFonts.number(size: 44, color: const Color(0xFFE2B3AA)),
+                        hintStyle: AppFonts.number(size: 38, color: const Color(0xFFE2B3AA)),
                       ),
                       onChanged: (_) => setState(() => _amountEdited = true),
                     ),
                   ),
+                 ),
                 ),
               ]),
               if (amount > 0) Text(bnTaka(amount), style: AppFonts.muted(size: 13)),
@@ -207,13 +209,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           // Category grid
           Text('ক্যাটাগরি', style: AppFonts.heading(size: 20, color: AppColors.text)),
           const SizedBox(height: 8),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.05,
+          GridRows(
+            columns: 4,
+            minItemHeight: 72,
             children: [
               for (final c in ExpenseCategory.pickable)
                 _CategoryTile(
@@ -260,7 +258,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     size: 44,
                   ),
                   const SizedBox(width: 10),
-                  Text(_isFeed ? 'খাবারের তথ্য' : '${_category.label}ের তথ্য', style: AppFonts.heading(size: 21)),
+                  Expanded(child: Text(_isFeed ? 'খাবারের তথ্য' : '${_category.label}ের তথ্য', style: AppFonts.heading(size: 21))),
                 ]),
                 const SizedBox(height: 6),
                 FormRow(
@@ -373,13 +371,13 @@ class _CategoryTile extends StatelessWidget {
         borderRadius: radius,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(color: selected ? AppColors.red : AppColors.border, width: selected ? 2 : 1.5),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, color: selected ? AppColors.redDark : AppColors.text, size: 26),
+            Icon(icon, color: selected ? AppColors.redDark : AppColors.text, size: 24),
             const SizedBox(height: 4),
             Text(label,
                 textAlign: TextAlign.center,

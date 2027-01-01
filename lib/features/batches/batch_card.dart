@@ -49,7 +49,7 @@ class HomeBatchCard extends StatelessWidget {
             Row(children: [
               const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.textSub),
               const SizedBox(width: 6),
-              Text(bnAge(age), style: AppFonts.body(size: 15)),
+              Expanded(child: Text(bnAge(age), style: AppFonts.body(size: 15))),
             ]),
             const SizedBox(height: 2),
             Row(children: [

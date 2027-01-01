@@ -65,6 +65,11 @@ class AppColors {
 class AppFonts {
   AppFonts._();
 
+  /// The design's large sizes are made for wide phones. Sizes above [knee]
+  /// grow at 60% (heading 28 → 24.8, body 18 → 16.8), so big titles and
+  /// numbers fit small screens while the order of sizes stays the same.
+  static double _soft(double size, double knee) => size <= knee ? size : knee + (size - knee) * 0.6;
+
   static TextStyle heading({
     double size = 21,
     FontWeight weight = FontWeight.w700,
@@ -73,7 +78,7 @@ class AppFonts {
   }) =>
       GoogleFonts.getFont(
         'Baloo Da 2',
-        fontSize: size,
+        fontSize: _soft(size, 20),
         fontWeight: weight,
         color: color,
         height: height,
@@ -94,7 +99,7 @@ class AppFonts {
   }) =>
       GoogleFonts.getFont(
         'Hind Siliguri',
-        fontSize: size,
+        fontSize: _soft(size, 15),
         fontWeight: weight,
         color: color,
         height: height,

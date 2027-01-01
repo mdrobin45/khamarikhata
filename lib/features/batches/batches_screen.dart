@@ -112,7 +112,7 @@ class _NewBatchButton extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.add, color: AppColors.green, size: 26),
             const SizedBox(width: 8),
-            Text('নতুন ব্যাচ খুলুন', style: AppFonts.heading(size: 22)),
+            Flexible(child: Text('নতুন ব্যাচ খুলুন', style: AppFonts.heading(size: 20))),
           ]),
         ),
       ),

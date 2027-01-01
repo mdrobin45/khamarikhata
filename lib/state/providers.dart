@@ -299,8 +299,14 @@ enum TaskKind { entry, vaccine, hatch }
 
 /// One item in the home screen's "আজকের কাজ" list.
 class TodayTask {
-  const TodayTask({required this.text, required this.kind, this.batchId});
+  const TodayTask({required this.text, required this.kind, this.batchId, this.sub, this.late = false});
+
+  /// Main line, e.g. "ভ্যাকসিন: ফাউল পক্স".
   final String text;
+
+  /// Second line: batch or hatch name (and "দেরি হয়েছে" / "আজ" via [late]).
+  final String? sub;
+  final bool late;
   final TaskKind kind;
 
   /// Batch id, or the hatch batch id for [TaskKind.hatch].
@@ -329,7 +335,9 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
     if (b == null || !v.isDue(today)) continue;
     final when = v.isOverdue(today) ? 'দেরি হয়েছে' : 'আজ';
     tasks.add(TodayTask(
-      text: 'ভ্যাকসিন: ${v.name} — $when (${b.name})',
+      text: 'ভ্যাকসিন: ${v.name}',
+      sub: '${b.name} · $when',
+      late: v.isOverdue(today),
       kind: TaskKind.vaccine,
       batchId: b.id,
     ));
@@ -342,7 +350,9 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
     if (due == null || due.isAfter(today)) continue;
     final when = due.isBefore(today) ? 'দেরি হয়েছে' : 'আজ';
     tasks.add(TodayTask(
-      text: '${hatchStepLabel(h.nextStep)}: ${h.name} — $when',
+      text: hatchStepLabel(h.nextStep),
+      sub: '${h.name} · $when',
+      late: due.isBefore(today),
       kind: TaskKind.hatch,
       batchId: h.id,
     ));
@@ -351,9 +361,9 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
   for (final s in stats.where((s) => s.batch.isActive)) {
     if (s.todayLog == null) {
       tasks.add(TodayTask(
-        text: s.entryMissing
-            ? 'গতকালের এন্ট্রি বাকি: ${s.batch.name}'
-            : 'আজকের এন্ট্রি দিন: ${s.batch.name}',
+        text: s.entryMissing ? 'গতকালের এন্ট্রি বাকি' : 'আজকের এন্ট্রি দিন',
+        sub: s.batch.name,
+        late: s.entryMissing,
         kind: TaskKind.entry,
         batchId: s.batch.id,
       ));

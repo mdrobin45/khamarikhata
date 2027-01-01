@@ -221,7 +221,7 @@ class SectionHeader extends StatelessWidget {
             Icon(icon, color: AppColors.green, size: 24),
             const SizedBox(width: 10),
           ],
-          Expanded(child: Text(title, style: AppFonts.heading(size: 22))),
+          Expanded(child: Text(title, style: AppFonts.heading(size: 19))),
           if (trailing != null) trailing!,
         ],
       ),
@@ -240,12 +240,16 @@ class TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(title, style: AppFonts.heading(size: 24, weight: FontWeight.w800))),
+        Expanded(
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.heading(size: 22, weight: FontWeight.w800))),
         if (action != null)
           TextButton(
             onPressed: onAction,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(action!, style: AppFonts.body(weight: FontWeight.w600, color: AppColors.green)),
+              Text(action!, style: AppFonts.body(size: 15, weight: FontWeight.w600, color: AppColors.green)),
               const SizedBox(width: 4),
               const Icon(Icons.arrow_forward, size: 18, color: AppColors.green),
             ]),
@@ -306,15 +310,17 @@ class StatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                if (asset != null) ...[Svg(asset!, size: 30), const SizedBox(width: 8)],
+                if (asset != null) ...[Svg(asset!, size: 28), const SizedBox(width: 6)],
                 if (icon != null) ...[
                   Icon(icon, size: 20, color: dark ? Colors.white : AppColors.greenMid),
                   const SizedBox(width: 6),
                 ],
                 Expanded(
                   child: Text(label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: AppFonts.body(
-                          size: 15,
+                          size: 14,
                           weight: FontWeight.w500,
                           height: 1.3,
                           color: dark ? const Color(0xFFD5E8CC) : const Color(0xFF3F4E42))),
@@ -398,6 +404,56 @@ class MetricBox extends StatelessWidget {
   }
 }
 
+/// A grid with [columns] equal-width columns where each row is as tall as
+/// its tallest item (at least [minItemHeight]). Unlike a fixed aspect ratio,
+/// text never gets clipped on narrow screens or with a large font.
+class GridRows extends StatelessWidget {
+  const GridRows({
+    super.key,
+    required this.columns,
+    required this.children,
+    this.spacing = 8,
+    this.runSpacing = 8,
+    this.minItemHeight = 0,
+  });
+  final int columns;
+  final List<Widget> children;
+  final double spacing;
+  final double runSpacing;
+  final double minItemHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = (children.length / columns).ceil();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var r = 0; r < rows; r++) ...[
+          if (r > 0) SizedBox(height: runSpacing),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var c = 0; c < columns; c++) ...[
+                  if (c > 0) SizedBox(width: spacing),
+                  Expanded(
+                    child: r * columns + c < children.length
+                        ? ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: minItemHeight),
+                            child: children[r * columns + c],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Tags, chips, progress
 // ---------------------------------------------------------------------------
@@ -413,12 +469,14 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = tone.colors;
     return Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: c.fg), const SizedBox(width: 4)],
-        Text(text, style: AppFonts.body(size: 14, weight: FontWeight.w600, color: c.fg, height: 1.2)),
+        if (icon != null) ...[Icon(icon, size: 15, color: c.fg), const SizedBox(width: 4)],
+        Text(text,
+            maxLines: 1,
+            style: AppFonts.body(size: 13, weight: FontWeight.w600, color: c.fg, height: 1.2)),
       ]),
     );
   }
@@ -524,8 +582,8 @@ class KButton extends StatelessWidget {
           borderRadius: radius,
           onTap: onPressed,
           child: Container(
-            constraints: BoxConstraints(minHeight: small ? 48 : 60),
-            padding: EdgeInsets.symmetric(horizontal: small ? 16 : 18),
+            constraints: BoxConstraints(minHeight: small ? 46 : 56),
+            padding: EdgeInsets.symmetric(horizontal: small ? 12 : 14),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: border != null ? Border.all(color: border, width: 2) : null,
@@ -537,16 +595,20 @@ class KButton extends StatelessWidget {
               mainAxisSize: small ? MainAxisSize.min : MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 10)],
-                if (icon != null) ...[Icon(icon, color: fg, size: small ? 22 : 26), const SizedBox(width: 10)],
+                if (leading != null) ...[leading!, const SizedBox(width: 8)],
+                if (icon != null) ...[Icon(icon, color: fg, size: small ? 20 : 24), const SizedBox(width: 8)],
                 Flexible(
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      style: AppFonts.heading(size: small ? 18 : 22, color: fg, height: 1.2)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: AppFonts.heading(size: small ? 17 : 20, color: fg, height: 1.2)),
+                  ),
                 ),
                 if (trailingIcon != null) ...[
-                  const SizedBox(width: 10),
-                  Icon(trailingIcon, color: fg, size: small ? 22 : 26),
+                  const SizedBox(width: 8),
+                  Icon(trailingIcon, color: fg, size: small ? 20 : 24),
                 ],
               ],
             ),
@@ -558,21 +620,25 @@ class KButton extends StatelessWidget {
 }
 
 /// Bottom area holding the main action buttons (.foot).
+///
+/// Buttons share the width equally. A child may already be an [Expanded]
+/// (to set its flex); spacer [SizedBox]es are ignored, the gap is added here.
 class FootBar extends StatelessWidget {
   const FootBar({super.key, required this.children});
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
+    final items = [for (final c in children) if (c is! SizedBox) c];
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Row(
           children: [
-            for (var i = 0; i < children.length; i++) ...[
+            for (var i = 0; i < items.length; i++) ...[
               if (i > 0) const SizedBox(width: 10),
-              Expanded(child: children[i]),
+              items[i] is Flexible ? items[i] : Expanded(child: items[i]),
             ],
           ],
         ),
@@ -628,8 +694,8 @@ class Pill extends StatelessWidget {
         borderRadius: radius,
         onTap: onTap,
         child: Container(
-          height: small ? 34 : 46,
-          padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16),
+          constraints: BoxConstraints(minHeight: small ? 34 : 44),
+          padding: EdgeInsets.symmetric(horizontal: small ? 12 : 14, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(
@@ -637,12 +703,12 @@ class Pill extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (selected) ...[
-              Icon(Icons.check, size: small ? 16 : 20, color: Colors.white),
-              const SizedBox(width: 6),
+              Icon(Icons.check, size: small ? 15 : 18, color: Colors.white),
+              const SizedBox(width: 5),
             ],
             Text(label,
                 style: AppFonts.body(
-                    size: small ? 14 : 16,
+                    size: small ? 13 : 15,
                     weight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected ? Colors.white : AppColors.text,
                     height: 1.2)),
@@ -700,8 +766,9 @@ class Segmented<T> extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(labelOf(o),
+                              maxLines: 1,
                               style: AppFonts.body(
-                                  size: 17,
+                                  size: 15,
                                   weight: FontWeight.w600,
                                   color: o == selected ? Colors.white : AppColors.textLabel,
                                   height: 1.2)),
@@ -979,7 +1046,7 @@ class PickerBox extends StatelessWidget {
         borderRadius: radius,
         onTap: onTap,
         child: Container(
-          height: 54,
+          constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: radius,
@@ -992,7 +1059,7 @@ class PickerBox extends StatelessWidget {
               child: Text(text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.body(size: 17, weight: FontWeight.w500)),
+                  style: AppFonts.body(size: 16, weight: FontWeight.w500)),
             ),
             const Icon(Icons.keyboard_arrow_down, color: AppColors.textSub),
           ]),
@@ -1031,7 +1098,10 @@ class GreenBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       titleSpacing: showBack ? 0 : 16,
-      title: Text(title, style: AppFonts.heading(size: 24, color: Colors.white, height: 1.2)),
+      title: Text(title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppFonts.heading(size: 22, color: Colors.white, height: 1.2)),
       actions: actions,
     );
   }

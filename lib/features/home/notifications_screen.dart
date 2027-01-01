@@ -60,7 +60,7 @@ class NotificationsScreen extends ConsumerWidget {
             Routes.hatch(h.id),
           ),
       for (final t in tasks.where((t) => t.kind == TaskKind.entry))
-        _Item(today, Icons.menu_book_outlined, Tone.yellow, t.text, 'দৈনিক এন্ট্রি',
+        _Item(today, Icons.menu_book_outlined, Tone.yellow, t.text, t.sub ?? 'দৈনিক এন্ট্রি',
             Routes.daily(batchId: t.batchId)),
       if (feed != null && feed.daysLeft != null && feed.daysLeft! < lowFeedDays)
         _Item(
@@ -104,8 +104,9 @@ class NotificationsScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(items[i].title, style: AppFonts.body(size: 16, weight: FontWeight.w700)),
-                          Text(items[i].sub, style: AppFonts.muted(size: 13)),
+                          Text(items[i].title, style: AppFonts.body(size: 15, weight: FontWeight.w700)),
+                          Text(items[i].sub,
+                              maxLines: 2, overflow: TextOverflow.ellipsis, style: AppFonts.muted(size: 13)),
                         ]),
                       ),
                       const Icon(Icons.chevron_right, color: AppColors.text),

@@ -135,7 +135,7 @@ class _NewHatchScreenState extends ConsumerState<NewHatchScreen> {
               child: Row(children: [
                 CheckBox30(checked: _species == HatchSpecies.muscovy),
                 const SizedBox(width: 10),
-                Text('মাসকোভি হাঁস (৩৫ দিনে ফোটে)', style: AppFonts.body()),
+                Expanded(child: Text('মাসকোভি হাঁস (৩৫ দিনে ফোটে)', style: AppFonts.body())),
               ]),
             ),
           ],
@@ -261,7 +261,7 @@ class _NewHatchScreenState extends ConsumerState<NewHatchScreen> {
               Row(children: [
                 const Icon(Icons.notifications_none, size: 18, color: AppColors.textMuted),
                 const SizedBox(width: 6),
-                Text('এই দিনগুলোতে রিমাইন্ডার আসবে', style: AppFonts.muted(size: 13)),
+                Expanded(child: Text('এই দিনগুলোতে রিমাইন্ডার আসবে', style: AppFonts.muted(size: 13))),
               ]),
             ]),
           ),

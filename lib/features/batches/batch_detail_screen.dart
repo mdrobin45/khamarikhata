@@ -405,15 +405,7 @@ class _MetricsGrid extends StatelessWidget {
       ),
       MetricBox(value: bnNum(stats.culls), label: 'বাতিল', tone: TileTone.white),
     ];
-    return GridView.count(
-      crossAxisCount: 3,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      childAspectRatio: 1.25,
-      children: boxes,
-    );
+    return GridRows(columns: 3, children: boxes);
   }
 }
 
@@ -557,11 +549,11 @@ class _LayerStageCard extends StatelessWidget {
           Row(children: [
             const Icon(Icons.egg_outlined, size: 18, color: AppColors.yellowIcon),
             const SizedBox(width: 6),
-            Text(
+            Expanded(child: Text(
               'প্রথম ডিম: ${bnDate(batch.firstEggDate!)} '
               '(${bnDigits(batch.ageDays(batch.firstEggDate) ~/ 7)} সপ্তাহে)',
               style: AppFonts.body(size: 14),
-            ),
+            )),
           ]),
         ],
       ]),
@@ -622,7 +614,7 @@ class _DailyTable extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Row(children: [
-                    Text(bnDateShort(l.date), style: cell),
+                    Flexible(child: Text(bnDateShort(l.date), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: cell)),
                     if (isSameDay(l.date, DateTime.now())) ...[
                       const SizedBox(width: 6),
                       const Tag('আজ'),

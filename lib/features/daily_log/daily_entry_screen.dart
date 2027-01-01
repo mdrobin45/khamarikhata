@@ -221,7 +221,7 @@ class _DailyEntryScreenState extends ConsumerState<DailyEntryScreen> {
             Row(children: [
               const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSub),
               const SizedBox(width: 6),
-              Text('এই দিনের এন্ট্রি আগে দেওয়া আছে, এডিট করছেন', style: AppFonts.muted(size: 13)),
+              Expanded(child: Text('এই দিনের এন্ট্রি আগে দেওয়া আছে, এডিট করছেন', style: AppFonts.muted(size: 13))),
             ]),
           ],
           const SizedBox(height: 12),

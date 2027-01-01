@@ -61,20 +61,24 @@ class _EggStockScreenState extends ConsumerState<EggStockScreen> {
                   style: CardStyle.yellow,
                   child: Row(children: [
                     Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                       alignment: Alignment.center,
-                      child: const Svg('assets/svg/eggs.svg', size: 76),
+                      child: const Svg('assets/svg/eggs.svg', size: 62),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('এখন স্টকে আছে', style: AppFonts.body(size: 14)),
                         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                           Flexible(
-                            child: Text(bnNum(s.stock),
-                                style: AppFonts.number(size: 38, color: s.stock < 0 ? AppColors.red : AppColors.text)),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(bnNum(s.stock),
+                                  style: AppFonts.number(size: 34, color: s.stock < 0 ? AppColors.red : AppColors.text)),
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text('পিস', style: AppFonts.body(weight: FontWeight.w700)),

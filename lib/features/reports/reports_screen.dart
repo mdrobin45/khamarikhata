@@ -151,7 +151,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(m.profit < 0 ? 'এই মাসের লোকসান' : 'এই মাসের লাভ',
                   style: AppFonts.body(size: 14, color: const Color(0xFFD7EBC8))),
-              Text(bnTaka(m.profit, signed: true), style: AppFonts.number(size: 34, color: Colors.white)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(bnTaka(m.profit, signed: true), style: AppFonts.number(size: 32, color: Colors.white)),
+              ),
             ]),
           ),
         ]),

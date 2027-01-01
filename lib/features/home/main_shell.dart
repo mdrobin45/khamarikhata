@@ -27,14 +27,18 @@ class MainShell extends ConsumerWidget {
         ),
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 88,
+          // Each tab takes an equal share of the width, so the highlight
+          // never runs into its neighbour or the ➕ on narrow phones.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _NavItem(icon: Icons.home_outlined, label: 'হোম', on: shell.currentIndex == 0, onTap: () => _go(0)),
                 _NavItem(icon: Icons.flutter_dash, label: 'ব্যাচ', on: shell.currentIndex == 1, onTap: () => _go(1)),
-                _Fab(onTap: () => showQuickAdd(context, hatchery: hatchery)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: _Fab(onTap: () => showQuickAdd(context, hatchery: hatchery)),
+                ),
                 _NavItem(icon: Icons.bar_chart, label: 'হিসাব', on: shell.currentIndex == 2, onTap: () => _go(2)),
                 _NavItem(icon: Icons.more_horiz, label: 'আরও', on: shell.currentIndex == 3, onTap: () => _go(3)),
               ],
@@ -55,28 +59,36 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(18);
-    return Material(
-      color: on ? AppColors.greenTag : Colors.transparent,
-      borderRadius: radius,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: SizedBox(
-          width: 72,
-          height: 70,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 30, color: AppColors.green),
-              const SizedBox(height: 2),
-              Text(label,
-                  style: AppFonts.body(
-                      size: 15,
-                      weight: on ? FontWeight.w700 : FontWeight.w500,
-                      color: AppColors.green,
-                      height: 1.1)),
-            ],
+    final radius = BorderRadius.circular(16);
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Material(
+          color: on ? AppColors.greenTag : Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 26, color: AppColors.green),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        maxLines: 1,
+                        style: AppFonts.body(
+                            size: 13,
+                            weight: on ? FontWeight.w700 : FontWeight.w500,
+                            color: AppColors.green,
+                            height: 1.1)),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -99,9 +111,9 @@ class _Fab extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: const SizedBox(
-          width: 68,
-          height: 68,
-          child: Icon(Icons.add, color: Colors.white, size: 38),
+          width: 60,
+          height: 60,
+          child: Icon(Icons.add, color: Colors.white, size: 34),
         ),
       ),
     );
@@ -133,8 +145,8 @@ Future<void> showQuickAdd(BuildContext context, {bool hatchery = false}) {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(title, style: AppFonts.heading(size: 20, color: AppColors.text)),
-                    Text(sub, style: AppFonts.muted(size: 14)),
+                    Text(title, style: AppFonts.heading(size: 18, color: AppColors.text)),
+                    Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.muted(size: 13)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right, color: AppColors.textSub),
@@ -143,13 +155,13 @@ Future<void> showQuickAdd(BuildContext context, {bool hatchery = false}) {
           );
 
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('কী লিখবেন?', style: AppFonts.heading(size: 26, weight: FontWeight.w800)),
+              Text('কী লিখবেন?', style: AppFonts.heading(size: 22, weight: FontWeight.w800)),
               const SizedBox(height: 12),
               option(Icons.edit_note, Tone.green, 'দৈনিক এন্ট্রি', 'মৃত্যু, খাবার, ডিম', Routes.daily()),
               option(Icons.payments_outlined, Tone.red, 'খরচ', 'খাবার, ঔষধ, বেতন…', Routes.expense()),
@@ -162,7 +174,7 @@ Future<void> showQuickAdd(BuildContext context, {bool hatchery = false}) {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.info_outline, size: 18, color: AppColors.textMuted),
                 const SizedBox(width: 6),
-                Text('ব্যাচ পরের স্ক্রিনে বাছাই করবেন', style: AppFonts.muted(size: 14)),
+                Flexible(child: Text('ব্যাচ পরের স্ক্রিনে বাছাই করবেন', style: AppFonts.muted(size: 13))),
               ]),
             ],
           ),

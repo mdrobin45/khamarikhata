@@ -155,13 +155,11 @@ class _BirdTypesEditScreenState extends ConsumerState<BirdTypesEditScreen> {
         Text('এখানে বাছাই করা ধরনগুলো নতুন ব্যাচ খোলার সময় দেখাবে। আগের ব্যাচ বদলাবে না।',
             style: AppFonts.muted(size: 14)),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.6,
+        GridRows(
+          columns: 2,
+          spacing: 12,
+          runSpacing: 12,
+          minItemHeight: 84,
           children: [
             for (final (code, label, asset) in options)
               KCard(

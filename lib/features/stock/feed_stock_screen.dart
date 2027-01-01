@@ -52,19 +52,25 @@ class _FeedStockScreenState extends ConsumerState<FeedStockScreen> {
                   style: CardStyle.tinted,
                   child: Row(children: [
                     Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                       alignment: Alignment.center,
-                      child: const Svg('assets/svg/sack.svg', size: 72),
+                      child: const Svg('assets/svg/sack.svg', size: 60),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('স্টকে আছে', style: AppFonts.body(size: 14)),
                         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                          Text('~${bags(s.stockKg)}',
-                              style: AppFonts.number(size: 36, color: s.stockKg < 0 ? AppColors.red : AppColors.green)),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('~${bags(s.stockKg)}',
+                                  style: AppFonts.number(size: 32, color: s.stockKg < 0 ? AppColors.red : AppColors.green)),
+                            ),
+                          ),
                           const SizedBox(width: 6),
                           Text('বস্তা', style: AppFonts.body(weight: FontWeight.w700, color: AppColors.green)),
                         ]),
@@ -84,9 +90,11 @@ class _FeedStockScreenState extends ConsumerState<FeedStockScreen> {
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               const Icon(Icons.schedule, size: 18, color: Colors.white),
                               const SizedBox(width: 6),
-                              Text(
-                                s.daysLeft! <= 0 ? 'স্টক শেষ' : '~${bnDigits(s.daysLeft!.floor())} দিন চলবে',
-                                style: AppFonts.body(size: 14, weight: FontWeight.w700, color: Colors.white),
+                              Flexible(
+                                child: Text(
+                                  s.daysLeft! <= 0 ? 'স্টক শেষ' : '~${bnDigits(s.daysLeft!.floor())} দিন চলবে',
+                                  style: AppFonts.body(size: 13, weight: FontWeight.w700, color: Colors.white),
+                                ),
                               ),
                             ]),
                           ),

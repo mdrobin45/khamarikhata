@@ -61,12 +61,17 @@ class _KhamariKhataAppState extends ConsumerState<KhamariKhataApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // Keep text readable for older users, but stop very large system
-      // font sizes from breaking the layout.
+      // Text size: follow the phone's font setting but cap it at 1.1×, and
+      // shrink a little on narrow screens (the design is for ~400 dp wide),
+      // so Bangla text doesn't wrap or overflow on small phones.
       builder: (context, child) {
         final mq = MediaQuery.of(context);
-        final scale = mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25);
-        return MediaQuery(data: mq.copyWith(textScaler: scale), child: child!);
+        final user = (mq.textScaler.scale(100) / 100).clamp(0.9, 1.1);
+        final fit = (mq.size.width / 400).clamp(0.82, 1.0);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(user * fit)),
+          child: child!,
+        );
       },
     );
   }

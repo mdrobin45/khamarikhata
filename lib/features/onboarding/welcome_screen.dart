@@ -110,8 +110,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         const Icon(Icons.cloud_done_outlined, size: 18, color: AppColors.textSub),
                         const SizedBox(width: 6),
-                        Text('লগইন করলে ডাটা ক্লাউডে ব্যাকআপ থাকবে',
-                            style: AppFonts.body(size: 14, color: AppColors.textSub)),
+                        Flexible(child: Text('লগইন করলে ডাটা ক্লাউডে ব্যাকআপ থাকবে',
+                            style: AppFonts.body(size: 14, color: AppColors.textSub))),
                       ]),
                     ]),
                   ),

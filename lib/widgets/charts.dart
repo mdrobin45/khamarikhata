@@ -45,6 +45,23 @@ double niceTop(double max) {
   return 10 * exp;
 }
 
+/// Step between bar-chart grid lines: the smallest 1, 2 or 5 × 10ⁿ that
+/// covers [max] in at most 5 steps, so every axis label is a round number
+/// (quarters of 10 would give 2.5 and 7.5).
+double niceStep(double max) {
+  if (max <= 0) return 0.25;
+  final raw = max / 5;
+  final exp = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  for (final m in [1.0, 2.0, 5.0, 10.0]) {
+    if (m * exp >= raw - 1e-9) return m * exp;
+  }
+  return 10 * exp;
+}
+
+/// Number of grid steps [niceStep] needs to reach [max] (1–5).
+int niceSteps(double max, double step) =>
+    max <= 0 ? 4 : math.max(1, (max / step - 1e-9).ceil());
+
 TextPainter _text(String s, TextStyle style) =>
     TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr)..layout();
 
@@ -63,15 +80,17 @@ class _BarsPainter extends CustomPainter {
     final chartH = size.height - bottomPad - topPad;
     final chartW = size.width - leftPad;
     final maxV = [...income, ...expense, 0.0].reduce(math.max);
-    final top = niceTop(maxV / 1000) * 1000;
+    final step = niceStep(maxV / 1000);
+    final steps = niceSteps(maxV / 1000, step);
+    final top = step * steps * 1000;
 
     final grid = Paint()
       ..color = AppColors.divider
       ..strokeWidth = 1;
-    for (var i = 0; i <= 4; i++) {
-      final y = topPad + chartH - chartH * i / 4;
+    for (var i = 0; i <= steps; i++) {
+      final y = topPad + chartH - chartH * i / steps;
       canvas.drawLine(Offset(leftPad, y), Offset(size.width, y), grid);
-      final tp = _text(bnNum(top / 1000 * i / 4, decimals: top < 4000 ? 1 : 0), axisStyle);
+      final tp = _text(bnNum(step * i, decimals: step >= 1 ? 0 : (step >= 0.1 && step != 0.25 ? 1 : 2)), axisStyle);
       tp.paint(canvas, Offset(leftPad - tp.width - 6, y - tp.height / 2));
     }
 
@@ -131,7 +150,13 @@ class _LinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final n = values.length;
     if (n == 0) return;
-    const leftPad = 18.0, rightPad = 18.0, bottomPad = 22.0, topPad = 22.0;
+    // Room for month names at the bottom, and for value labels above gains
+    // and below losses, so labels never sit on the month names.
+    const monthRow = 20.0, valueRow = 18.0, leftPad = 22.0, rightPad = 20.0;
+    final anyLoss = values.any((v) => v < 0);
+    final anyGain = values.any((v) => v > 0);
+    final topPad = anyGain ? valueRow + 6 : 10.0;
+    final bottomPad = monthRow + (anyLoss ? valueRow + 6 : 8);
     final chartH = size.height - bottomPad - topPad;
     final chartW = size.width - leftPad - rightPad;
     final maxV = math.max(0.0, values.reduce(math.max));
@@ -159,7 +184,15 @@ class _LinePainter extends CustomPainter {
     fill
       ..lineTo(points.last.dx, zeroY)
       ..close();
+    // Green above the zero line, red below it.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, zeroY));
     canvas.drawPath(fill, Paint()..color = AppColors.greenLight.withValues(alpha: 0.7));
+    canvas.restore();
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, zeroY, size.width, size.height));
+    canvas.drawPath(fill, Paint()..color = AppColors.redSoft);
+    canvas.restore();
 
     final line = Path()..moveTo(points.first.dx, points.first.dy);
     for (final p in points.skip(1)) {
@@ -188,12 +221,15 @@ class _LinePainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2.5);
       final v = values[i] / 1000;
-      final vt = _text('${loss ? '−' : ''}${bnNum(v.abs(), decimals: v.abs() < 10 && v != 0 ? 1 : 0)}',
-          AppFonts.number(size: 12, color: c, weight: FontWeight.w800));
-      final below = loss;
-      vt.paint(canvas, Offset(points[i].dx - vt.width / 2, below ? points[i].dy + 8 : points[i].dy - vt.height - 6));
+      if (v != 0) {
+        final vt = _text('${loss ? '−' : ''}${bnNum(v.abs(), decimals: v.abs() < 10 ? 1 : 0)}',
+            AppFonts.number(size: 12, color: c, weight: FontWeight.w800));
+        final dx = (points[i].dx - vt.width / 2).clamp(0.0, math.max(0.0, size.width - vt.width));
+        vt.paint(canvas, Offset(dx, loss ? points[i].dy + 9 : points[i].dy - vt.height - 7));
+      }
       final lt = _text(labels[i], labelStyle);
-      lt.paint(canvas, Offset(points[i].dx - lt.width / 2, size.height - bottomPad + 5));
+      final lx = (points[i].dx - lt.width / 2).clamp(0.0, math.max(0.0, size.width - lt.width));
+      lt.paint(canvas, Offset(lx, size.height - monthRow + 3));
     }
   }
 

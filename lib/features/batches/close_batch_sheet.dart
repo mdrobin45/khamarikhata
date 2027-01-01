@@ -108,7 +108,7 @@ class _CloseSheetState extends ConsumerState<_CloseSheet> {
             child: Row(children: [
               const Icon(Icons.bar_chart, color: AppColors.green),
               const SizedBox(width: 8),
-              Text('চূড়ান্ত ফলাফল', style: AppFonts.heading(size: 19)),
+              Expanded(child: Text('চূড়ান্ত ফলাফল', style: AppFonts.heading(size: 19))),
             ]),
           ),
           const SizedBox(height: 10),

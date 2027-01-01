@@ -315,13 +315,11 @@ class BirdTypesScreen extends ConsumerWidget {
         ),
         const _FooterNote(),
       ]),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.6,
+      child: GridRows(
+        columns: 2,
+        spacing: 12,
+        runSpacing: 12,
+        minItemHeight: 84,
         children: [
           for (final (code, label, asset) in options)
             _BirdOption(
@@ -517,8 +515,8 @@ class OnboardDoneScreen extends ConsumerWidget {
                             size: 20,
                             color: AppColors.greenMid),
                         const SizedBox(width: 6),
-                        Text(mode == LoginMode.google ? 'ক্লাউডে ব্যাকআপ' : 'শুধু এই ফোনে',
-                            style: AppFonts.body(weight: FontWeight.w600)),
+                        Expanded(child: Text(mode == LoginMode.google ? 'ক্লাউডে ব্যাকআপ' : 'শুধু এই ফোনে',
+                            style: AppFonts.body(weight: FontWeight.w600))),
                       ]),
                     ),
                   ]),
