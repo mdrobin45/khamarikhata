@@ -146,7 +146,7 @@ class HomeScreen extends ConsumerWidget {
                         tone: tasks[i].kind == TaskKind.entry ? Tone.yellow : Tone.green,
                         text: tasks[i].text,
                         sub: tasks[i].sub,
-                        late: tasks[i].late,
+                        overdue: tasks[i].overdue,
                         onTap: () => context.push(switch (tasks[i].kind) {
                           TaskKind.vaccine => Routes.vaccines(batchId: tasks[i].batchId),
                           TaskKind.hatch => Routes.hatch(tasks[i].batchId!),
@@ -219,13 +219,13 @@ class _TaskRow extends StatelessWidget {
     required this.text,
     required this.onTap,
     this.sub,
-    this.late = false,
+    this.overdue = false,
   });
   final IconData icon;
   final Tone tone;
   final String text;
   final String? sub;
-  final bool late;
+  final bool overdue;
   final VoidCallback onTap;
 
   @override
@@ -249,8 +249,8 @@ class _TaskRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.body(
                         size: 13,
-                        weight: late ? FontWeight.w600 : FontWeight.w400,
-                        color: late ? AppColors.redDark : AppColors.textMuted,
+                        weight: overdue ? FontWeight.w600 : FontWeight.w400,
+                        color: overdue ? AppColors.redDark : AppColors.textMuted,
                         height: 1.3)),
             ]),
           ),

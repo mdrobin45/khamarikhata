@@ -224,11 +224,11 @@ class _LinePainter extends CustomPainter {
       if (v != 0) {
         final vt = _text('${loss ? '−' : ''}${bnNum(v.abs(), decimals: v.abs() < 10 ? 1 : 0)}',
             AppFonts.number(size: 12, color: c, weight: FontWeight.w800));
-        final dx = (points[i].dx - vt.width / 2).clamp(0.0, math.max(0.0, size.width - vt.width));
+        final dx = (points[i].dx - vt.width / 2).clamp(0.0, math.max(0.0, size.width - vt.width)).toDouble();
         vt.paint(canvas, Offset(dx, loss ? points[i].dy + 9 : points[i].dy - vt.height - 7));
       }
       final lt = _text(labels[i], labelStyle);
-      final lx = (points[i].dx - lt.width / 2).clamp(0.0, math.max(0.0, size.width - lt.width));
+      final lx = (points[i].dx - lt.width / 2).clamp(0.0, math.max(0.0, size.width - lt.width)).toDouble();
       lt.paint(canvas, Offset(lx, size.height - monthRow + 3));
     }
   }

@@ -66,8 +66,8 @@ class _KhamariKhataAppState extends ConsumerState<KhamariKhataApp> {
       // so Bangla text doesn't wrap or overflow on small phones.
       builder: (context, child) {
         final mq = MediaQuery.of(context);
-        final user = (mq.textScaler.scale(100) / 100).clamp(0.9, 1.1);
-        final fit = (mq.size.width / 400).clamp(0.82, 1.0);
+        final user = (mq.textScaler.scale(100) / 100).clamp(0.9, 1.1).toDouble();
+        final fit = (mq.size.width / 400).clamp(0.82, 1.0).toDouble();
         return MediaQuery(
           data: mq.copyWith(textScaler: TextScaler.linear(user * fit)),
           child: child!,

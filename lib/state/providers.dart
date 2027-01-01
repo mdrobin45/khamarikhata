@@ -299,14 +299,14 @@ enum TaskKind { entry, vaccine, hatch }
 
 /// One item in the home screen's "আজকের কাজ" list.
 class TodayTask {
-  const TodayTask({required this.text, required this.kind, this.batchId, this.sub, this.late = false});
+  const TodayTask({required this.text, required this.kind, this.batchId, this.sub, this.overdue = false});
 
   /// Main line, e.g. "ভ্যাকসিন: ফাউল পক্স".
   final String text;
 
-  /// Second line: batch or hatch name (and "দেরি হয়েছে" / "আজ" via [late]).
+  /// Second line: batch or hatch name (and "দেরি হয়েছে" / "আজ" via [overdue]).
   final String? sub;
-  final bool late;
+  final bool overdue;
   final TaskKind kind;
 
   /// Batch id, or the hatch batch id for [TaskKind.hatch].
@@ -337,7 +337,7 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
     tasks.add(TodayTask(
       text: 'ভ্যাকসিন: ${v.name}',
       sub: '${b.name} · $when',
-      late: v.isOverdue(today),
+      overdue: v.isOverdue(today),
       kind: TaskKind.vaccine,
       batchId: b.id,
     ));
@@ -352,7 +352,7 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
     tasks.add(TodayTask(
       text: hatchStepLabel(h.nextStep),
       sub: '${h.name} · $when',
-      late: due.isBefore(today),
+      overdue: due.isBefore(today),
       kind: TaskKind.hatch,
       batchId: h.id,
     ));
@@ -363,7 +363,7 @@ final todayTasksProvider = FutureProvider<List<TodayTask>>((ref) async {
       tasks.add(TodayTask(
         text: s.entryMissing ? 'গতকালের এন্ট্রি বাকি' : 'আজকের এন্ট্রি দিন',
         sub: s.batch.name,
-        late: s.entryMissing,
+        overdue: s.entryMissing,
         kind: TaskKind.entry,
         batchId: s.batch.id,
       ));
