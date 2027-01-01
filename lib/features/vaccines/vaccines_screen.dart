@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/bn.dart';
-import '../../core/vaccine_schedules.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
 import '../../state/providers.dart';
@@ -121,7 +120,6 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
       _Filter.upcoming => vaccines.where((v) => v.isPending).toList(),
       _Filter.done => vaccines.where((v) => v.status == VaccineStatus.done).toList(),
     };
-    final hasTemplates = (defaultVaccineSchedules[batch.birdType] ?? const []).isNotEmpty;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (vaccines.isNotEmpty) ...[
@@ -159,24 +157,10 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
             Text('এই ব্যাচে কোনো ভ্যাকসিন নেই', style: AppFonts.heading(size: 20)),
             const SizedBox(height: 4),
             Text(
-              hasTemplates
-                  ? '${batch.birdType.shortLabel}-এর সাধারণ সময়সূচি যোগ করতে পারেন'
-                  : 'ডাক্তারের পরামর্শ অনুযায়ী নিজে যোগ করুন',
+              'ডাক্তারের পরামর্শ অনুযায়ী নিচের বোতাম দিয়ে যোগ করুন',
               textAlign: TextAlign.center,
               style: AppFonts.muted(size: 14),
             ),
-            if (hasTemplates) ...[
-              const SizedBox(height: 12),
-              KButton(
-                label: 'সাধারণ সময়সূচি যোগ করুন',
-                small: true,
-                icon: Icons.playlist_add,
-                onPressed: () async {
-                  final n = await ref.read(vaccineRepoProvider).createDefaults(batch);
-                  if (mounted) showToast(context, '${bnDigits(n)}টি ভ্যাকসিন যোগ হয়েছে');
-                },
-              ),
-            ],
           ]),
         ),
       const SizedBox(height: 4),
@@ -379,7 +363,7 @@ class _MedicationTabState extends ConsumerState<_MedicationTab> {
               icon: Icons.medication_outlined,
               label: 'ঔষধের নাম',
               labelWidth: 120,
-              child: KInput(controller: _name, hint: 'যেমন: ভিটামিন-সি'),
+              child: KInput(controller: _name),
             ),
             FormRow(
               icon: Icons.info_outline,

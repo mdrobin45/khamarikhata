@@ -331,7 +331,7 @@ class _VaccineEditDialogState extends ConsumerState<_VaccineEditDialog> {
           style: AppFonts.heading(size: 22)),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Field(label: 'নাম', required: true, child: KInput(controller: _name, hint: 'যেমন: গামবোরো')),
+          Field(label: 'নাম', required: true, child: KInput(controller: _name)),
           const SizedBox(height: 10),
           Field(label: 'কোন রোগের জন্য', child: KInput(controller: _disease)),
           const SizedBox(height: 10),

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:khamarikhata/core/domain.dart';
 import 'package:khamarikhata/core/vaccine_schedules.dart';
 import 'package:khamarikhata/data/models/models.dart';
 
@@ -16,26 +15,6 @@ void main() {
 
     test('crosses month and year ends', () {
       expect(vaccineDueDate(DateTime(2026, 12, 16), 1, 24), DateTime(2027, 1, 8));
-    });
-  });
-
-  group('Default schedules', () {
-    test('every chicken type has a schedule, quail has none', () {
-      for (final t in [BirdType.broiler, BirdType.layer, BirdType.sonali, BirdType.deshi]) {
-        expect(defaultVaccineSchedules[t], isNotEmpty, reason: t.name);
-      }
-      expect(defaultVaccineSchedules[BirdType.quail], isEmpty);
-    });
-
-    test('doses are in age order and use known methods', () {
-      defaultVaccineSchedules.forEach((type, list) {
-        for (var i = 1; i < list.length; i++) {
-          expect(list[i].dayOfAge, greaterThanOrEqualTo(list[i - 1].dayOfAge), reason: type.name);
-        }
-        for (final v in list) {
-          expect(vaccineMethods, contains(v.method), reason: '${type.name} ${v.name}');
-        }
-      });
     });
   });
 

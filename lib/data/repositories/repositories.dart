@@ -2,7 +2,6 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/bn.dart';
 import '../../core/domain.dart';
-import '../../core/vaccine_schedules.dart';
 import '../db/app_database.dart';
 import '../models/models.dart';
 
@@ -102,7 +101,6 @@ class BatchRepository {
         ).toMap(),
       );
     }
-    await VaccineRepository(_db).createDefaults(batch);
   }
 
   Future<void> update(Batch batch) => _db.save('batches', batch.toMap());
@@ -222,31 +220,6 @@ class VaccineRepository {
   Future<void> save(Vaccination v) => _db.save('vaccinations', v.toMap());
 
   Future<void> delete(String id) => _db.softDelete('vaccinations', id);
-
-  /// Adds the default schedule for the batch's bird type. Doses meant for an
-  /// age before the birds arrived (e.g. pullets bought older) are left out.
-  /// Returns how many were added.
-  Future<int> createDefaults(Batch batch) async {
-    final templates = defaultVaccineSchedules[batch.birdType] ?? const <VaccineTemplate>[];
-    var added = 0;
-    for (final t in templates) {
-      if (t.dayOfAge < batch.startAgeDays) continue;
-      await _db.save(
-        'vaccinations',
-        Vaccination(
-          id: newId(),
-          batchId: batch.id,
-          name: t.name,
-          disease: t.disease,
-          dayOfAge: t.dayOfAge,
-          dueDate: vaccineDueDate(batch.startDate, batch.startAgeDays, t.dayOfAge),
-          method: t.method,
-        ).toMap(),
-      );
-      added++;
-    }
-    return added;
-  }
 
   /// Marks a dose as given. A cost creates a vaccine expense on the batch
   /// (flagged company-supplied for contract batches when chosen).
